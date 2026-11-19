@@ -31,6 +31,29 @@ find_package(std_srvs REQUIRED)
 find_package(ydlidar_sdk REQUIRED)
 ############## YDLIDAR SDK END#####################################
 
+# Compatibility fallback for environments where
+# ament_cmake_target_dependencies is installed without defining
+# ament_target_dependencies().
+if(NOT COMMAND ament_target_dependencies)
+  function(ament_target_dependencies target)
+    foreach(dependency IN LISTS ARGN)
+      if(TARGET "${dependency}::${dependency}")
+        target_link_libraries("${target}" "${dependency}::${dependency}")
+      else()
+        if(DEFINED ${dependency}_INCLUDE_DIRS)
+          target_include_directories("${target}" PUBLIC ${${dependency}_INCLUDE_DIRS})
+        endif()
+        if(DEFINED ${dependency}_LIBRARIES)
+          target_link_libraries("${target}" ${${dependency}_LIBRARIES})
+        endif()
+        if(DEFINED ${dependency}_DEFINITIONS)
+          target_compile_options("${target}" PUBLIC ${${dependency}_DEFINITIONS})
+        endif()
+      endif()
+    endforeach()
+  endfunction()
+endif()
+
 #Include directories
 include_directories(
   ${PROJECT_SOURCE_DIR}
