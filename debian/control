@@ -1,0 +1,12 @@
+Source: ros-lyrical-ydlidar-ros2-driver
+Section: misc
+Priority: optional
+Maintainer: "Tony" <support@ydlidar.com>
+Build-Depends: debhelper (>= 9.0.0), ros-lyrical-ament-cmake, ros-lyrical-ament-cmake-gtest <!nocheck>, ros-lyrical-ament-lint-auto <!nocheck>, ros-lyrical-ament-lint-common <!nocheck>, ros-lyrical-geometry-msgs, ros-lyrical-rclcpp, ros-lyrical-sensor-msgs, ros-lyrical-std-srvs, ros-lyrical-visualization-msgs
+Homepage: https://index.ros.org/p/ydlidar_ros2_driver/#lyrical
+Standards-Version: 3.9.2
+
+Package: ros-lyrical-ydlidar-ros2-driver
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, ros-lyrical-geometry-msgs, ros-lyrical-rclcpp, ros-lyrical-sensor-msgs, ros-lyrical-std-srvs, ros-lyrical-visualization-msgs
+Description: The ROS2 device driver for YDLIDAR LIDARS
