@@ -20,6 +20,7 @@ endif()
 ####################find package#####################################
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_components REQUIRED)
 find_package(rmw REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(visualization_msgs REQUIRED)
@@ -65,23 +66,29 @@ link_directories(${YDLIDAR_SDK_LIBRARY_DIRS})
 link_directories(${PROJECT_BINARY_DIR}/install/lib)
 
 #---------------------------------------------------------------------------------------
-# generate excutable and add libraries
+# generate component library and standalone executable
 #---------------------------------------------------------------------------------------
-add_executable(${PROJECT_NAME}_node
+add_library(${PROJECT_NAME}_component SHARED
     src/${PROJECT_NAME}_node.cpp)
 #---------------------------------------------------------------------------------------
 # link libraries
 #--------------------------------------------------------------------------------------
-ament_target_dependencies(${PROJECT_NAME}_node
+ament_target_dependencies(${PROJECT_NAME}_component
     "rclcpp"
+    "rclcpp_components"
     "sensor_msgs"
     "visualization_msgs"
     "geometry_msgs"
     "std_srvs"
     )
 
-target_link_libraries(${PROJECT_NAME}_node
+target_link_libraries(${PROJECT_NAME}_component
     ${YDLIDAR_SDK_LIBRARIES})
+
+rclcpp_components_register_node(${PROJECT_NAME}_component
+    PLUGIN "ydlidar_ros2_driver::YdlidarDriverNode"
+    EXECUTABLE ${PROJECT_NAME}_node
+)
 
 #---------------------------------------------------------------------------------------
 # generate excutable and add libraries
@@ -103,7 +110,13 @@ ament_target_dependencies(${PROJECT_NAME}_client
 # Install
 #---------------------------------------------------------------------------------------
 install(TARGETS
-    ${PROJECT_NAME}_node ${PROJECT_NAME}_client
+    ${PROJECT_NAME}_component
+    ARCHIVE DESTINATION lib
+    LIBRARY DESTINATION lib
+    RUNTIME DESTINATION bin)
+
+install(TARGETS
+    ${PROJECT_NAME}_client
     DESTINATION lib/${PROJECT_NAME})
 
 install(DIRECTORY launch params startup config
